@@ -38,7 +38,7 @@ jobs:
     with:
       publish: ${{ github.event_name == 'push' }}
       version-pr: ${{ github.event_name == 'push' }}
-      mise-version: 2026.11.12
+      mise-version: 2026.11.15
       docs: false
       runner: '["ubuntu-26.04"]'
     secrets:
