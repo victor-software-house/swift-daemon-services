@@ -30,16 +30,16 @@ concurrency:
 jobs:
   verctl:
     name: verctl
-    uses: victor-software-house/verctl/.github/workflows/release.yml@cef779a4ed2ce4705fd25c6ea17a5454d2522adc # v0.8.5
+    uses: victor-software-house/verctl/.github/workflows/release.yml@8d23a4390f48fa022c08f0cfb141b7092e7b651a # v0.9.1
     permissions:
       contents: write
       pull-requests: write
       id-token: write
+      attestations: write
     with:
       publish: ${{ github.event_name == 'push' }}
       version-pr: ${{ github.event_name == 'push' }}
-      mise-version: 2026.11.15
-      docs: false
+      mise-version: 2026.11.16
       runner: '["ubuntu-26.04"]'
     secrets:
       app-client-id: ${{ secrets.CHANGESET_VERSION_APP_CLIENT_ID }}
