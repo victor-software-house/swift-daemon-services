@@ -1,18 +1,24 @@
 # The latest stable mise is the floor; CI pins the same version.
-min_version = "2026.11.15"
+min_version = "2026.11.16"
 
 [settings]
 # Every tool comes from the locks, whether a config file, a task or the command
 # line needs it. A tool with no entry fails instead of being looked up.
 locked = true
-# mise loads git:: task includes, and runs [deps] providers, only in
-# experimental mode.
+# mise loads monorepo task discovery, git:: task includes, and [deps] providers
+# only in experimental mode.
 experimental = true
 lockfile = true
 # The platforms CI and contributors use, from the platforms answer. Without
 # it, mise install fills every tool up to the platforms any tool already
 # records, and rewrites the locks.
 lockfile_platforms = ["linux-x64", "macos-arm64"]
+
+[settings.task]
+# Keep user-global tasks out of repository task listings.
+ls_global = false
+# Require explicit usage specs instead of inferring them from run text.
+disable_spec_from_run_scripts = true
 
 # Every tool this root declares must match mise.lock or mise.<env>.lock.
 [tool_config]
@@ -26,7 +32,7 @@ OPENSPEC_BUDGETS = "proposal=600 design=2500 tasks=1500 note=60 spec=1200 resear
 
 # The one gate CI runs, composed from the pieces this repository keeps.
 # To change one step, define a task of the same name below, such as swift:test,
-# which wins over the catalog's. A check of the repository's own goes in check:local.
+# which wins over the conf.d task. A check of the repository's own joins by tag.
 [tasks.check]
 description = "Every check this package runs"
 depends = [
@@ -44,22 +50,13 @@ depends = [
 # a merge.
 [tasks."release:check"]
 description = "verctl reads the release config and every pending fragment"
-run = ["mise run --quiet ver check", "mise run --quiet ver status"]
+run = [{ task = "ver", args = ["check"] }, { task = "ver", args = ["status"] }]
 
 # mise-tasks/ contains this repository's task fragments and file tasks.
 # An includes list replaces the default task dirs, so mise-tasks comes first.
-# Add pinned git:: catalogs after it.
 [task_config]
 includes = [
-  # Pinned git:: catalogs follow mise-tasks.
   "mise-tasks",
-  # specs:budget, from the tasks-specs package at its digest.
-  """oci::ghcr.io/victor-software-house/tasks-specs@sha256:\
-    9dbe200899e239236d98a88416e1c78fe60e7d06343bc40fa52665e8f7102f0e""",
-  # The shared Swift tasks, at actions main, 2026-11-26.
-  "git::https://github.com/victor-software-house/actions.git//tasks/swift.toml?ref=1c7fb4ca1e0acfffa1af42cf289e7ccb74588bff",
-  # The ver task (verctl v0.8.5), which the release workflow runs.
-  "git::https://github.com/victor-software-house/verctl.git//tasks/ver?ref=cef779a4ed2ce4705fd25c6ea17a5454d2522adc",
-  # template:check, template:off, and template:on, at actions main, 2026-11-26.
-  "git::https://github.com/victor-software-house/actions.git//tasks/template.toml?ref=1c7fb4ca1e0acfffa1af42cf289e7ccb74588bff",
+  # The ver task (verctl v0.9.1), which the release workflow runs.
+  "git::https://github.com/victor-software-house/verctl.git//tasks/ver?ref=8d23a4390f48fa022c08f0cfb141b7092e7b651a",
 ]

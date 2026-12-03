@@ -1,0 +1,10 @@
+# CI shard tasks that verify_tasks runs in parallel.
+
+["ci:static"]
+description = "Run repo checks and release checks"
+depends = ["check:repo", "release:check"]
+
+["ci:build-test"]
+description = "Lint, build, and test the Swift package"
+depends = ["swift:lint"]
+run = [{ task = "swift:build" }, { task = "swift:test" }]
